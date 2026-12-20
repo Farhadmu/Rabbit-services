@@ -1,0 +1,51 @@
+/* Rabbit Service – Hero minimal scene (Figma design অনুযায়ী)
+   নরম, muted hero background; ঘর স্থির, van একবার এসে থামে। */
+
+.hcb-hero{
+  position:relative; overflow:hidden; isolation:isolate;
+  background:
+    radial-gradient(70% 60% at 82% 72%, rgba(239,106,53,.10) 0%, rgba(239,106,53,0) 70%),
+    radial-gradient(120% 90% at 50% 0%, #fff7ef 0%, #fff4ec 55%, #fdfaf6 100%);
+}
+.hcb-content{position:relative; z-index:2}
+
+.hcb-root{position:relative; width:100%; max-width:305px; margin-top:-.5rem; margin:0 auto; pointer-events:none; z-index:0}
+.hcb-svg{width:100%; height:auto; display:block; overflow:visible}
+
+/* ডেস্কটপ: হিরোর ডানদিকে, headline-এর পাশে */
+@media (min-width:1024px){
+  .hcb-root{
+    position:absolute; right:max(1.5rem, calc((100% - 80rem)/2 + 1.5rem));
+    bottom:3.5rem; width:min(44%, 600px); max-width:600px; margin:0;
+  }
+}
+
+.hcb-wheel{transform-box:fill-box; transform-origin:center; animation:hcb-spin 2.2s cubic-bezier(.12,.6,.3,1) forwards}
+@keyframes hcb-spin{to{transform:rotate(1080deg)}}
+.hcb-drip{animation:hcb-drip 1.6s ease-in infinite}
+.hcb-drip2{animation-delay:.8s}
+@keyframes hcb-drip{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+.hcb-blink{animation:hcb-blink 1.2s steps(2,start) infinite}
+@keyframes hcb-blink{50%{opacity:.25}}
+
+@media (prefers-reduced-motion:reduce){
+  .hcb-root *{animation-duration:.01s !important; animation-delay:0s !important; animation-iteration-count:1 !important}
+}
+.hcb-walk{animation:hcb-bob 0.9s ease-in-out 4.2s infinite alternate}
+@keyframes hcb-bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.hcb-bag{transform-box:fill-box;transform-origin:50% 0;animation:hcb-sway 0.9s ease-in-out 4.2s infinite alternate}
+@keyframes hcb-sway{from{transform:rotate(-2deg)}to{transform:rotate(2.5deg)}}
+
+/* cab door hinge for the open/close swing */
+.hcb-door{transform-box:view-box;transform-origin:248px 306px}
+
+/* Technician story: hidden in the van, appears in the doorway, steps down,
+   pauses, walks to the house and stands still in front of it. */
+.hcb-tech{opacity:1;transform:translate(88px,0);animation:hcb-tech 6.2s ease-in-out forwards}
+@keyframes hcb-tech{
+  0%,38%{opacity:0;transform:translate(-88px,-22px)}
+  44%{opacity:1;transform:translate(-88px,-22px)}
+  56%,62%{opacity:1;transform:translate(-54px,0)}
+  100%{opacity:1;transform:translate(88px,0)}
+}
+@media (prefers-reduced-motion:reduce){.hcb-tech{animation:none}}
