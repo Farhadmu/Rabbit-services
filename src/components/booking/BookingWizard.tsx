@@ -516,6 +516,14 @@ export function BookingWizard() {
           if (fe.preferred_schedule?.[0]) mapped.scheduleDate = fe.preferred_schedule[0];
           if (fe.issue_description?.[0]) mapped.issue = fe.issue_description[0];
           if (Object.keys(mapped).length > 0) setFieldErrors(mapped);
+          const firstFieldMsg = Object.values(mapped)[0];
+          if (firstFieldMsg) {
+            setErrorMsg(firstFieldMsg);
+            requestAnimationFrame(() =>
+              errorAlertRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
+            );
+            return;
+          }
         }
         setErrorMsg(data.error || "Booking submission failed. Please try again.");
         requestAnimationFrame(() => errorAlertRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }));
@@ -972,6 +980,7 @@ export function BookingWizard() {
                         id="property-address"
                         rows={2}
                         required
+                        maxLength={280}
                         autoComplete="street-address"
                         enterKeyHint="next"
                         value={propertyAddress}
@@ -1088,6 +1097,7 @@ export function BookingWizard() {
                         id="issue-description"
                         rows={4}
                         required
+                        maxLength={1000}
                         enterKeyHint="done"
                         value={issueDescription}
                         onChange={(e) => {

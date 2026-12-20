@@ -14,7 +14,8 @@ export async function PATCH(
   }
 
   try {
-    const { id } = await context.params;
+    const { id: rawId } = await context.params;
+    const id = decodeURIComponent(rawId);
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") {
       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });

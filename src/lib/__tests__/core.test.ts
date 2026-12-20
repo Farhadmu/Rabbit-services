@@ -1,9 +1,14 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { SERVICE_CATEGORIES, SERVICES, TEAM_MEMBERS } from "@/config/services";
 import { verifyPassword } from "@/lib/auth/password";
+import { getServerEnv } from "@/lib/env";
 import { normalizeBdPhone, toEnglishDigits } from "@/lib/phone";
 import {
   checkRateLimit,
+  getClientIp,
   hashTrackingSecret,
   verifyTrackingSecret,
 } from "@/lib/security/booking-security";
@@ -11,6 +16,7 @@ import {
   createBookingSchema,
   escapeCsvCell,
   trackBookingSchema,
+  updateStatusSchema,
 } from "@/lib/validation/booking";
 import {
   createTechnicianSessionToken,
@@ -154,5 +160,56 @@ describe("technician session tokens", () => {
     const tampered = token.slice(0, -4) + "AAAA";
     expect(verifyTechnicianSessionToken(tampered)).toBeNull();
     expect(verifyTechnicianSessionToken("invalid")).toBeNull();
+  });
+});
+
+describe("services & team catalog integrity", () => {
+  it("contains 21 services with unique slugs, valid categories, and existing image assets", () => {
+    expect(SERVICES.length).toBe(21);
+    const categoryIds = new Set(SERVICE_CATEGORIES.map((c) => c.id));
+    const slugs = new Set<string>();
+
+    for (const s of SERVICES) {
+      expect(slugs.has(s.slug)).toBe(false);
+      slugs.add(s.slug);
+      expect(categoryIds.has(s.categoryId)).toBe(true);
+      if (s.image) {
+        const assetPath = path.join(process.cwd(), "public", s.image.replace(/^\//, ""));
+        expect(fs.existsSync(assetPath)).toBe(true);
+      }
+    }
+  });
+
+  it("contains team members with unique IDs and existing avatar assets", () => {
+    const ids = new Set<string>();
+    for (const m of TEAM_MEMBERS) {
+      expect(ids.has(m.id)).toBe(false);
+      ids.add(m.id);
+      const avatarPath = path.join(process.cwd(), "public", "images", "team", `${m.id}.svg`);
+      expect(fs.existsSync(avatarPath)).toBe(true);
+    }
+  });
+});
+
+describe("environment, client IP, and status schema", () => {
+  it("returns server env in non-production without requiring production secrets", () => {
+    const env = getServerEnv();
+    expect(env.NODE_ENV).toBe("test");
+  });
+
+  it("extracts client IP safely from x-real-ip and x-forwarded-for", () => {
+    const withReal = { headers: new Headers({ "x-real-ip": "203.0.113.5" }) };
+    expect(getClientIp(withReal)).toBe("203.0.113.5");
+
+    const withXff = { headers: new Headers({ "x-forwarded-for": "10.0.0.1, 198.51.100.9" }) };
+    expect(getClientIp(withXff)).toBe("198.51.100.9");
+
+    const empty = { headers: new Headers() };
+    expect(getClientIp(empty)).toBe("unknown");
+  });
+
+  it("validates updateStatusSchema payloads", () => {
+    expect(updateStatusSchema.safeParse({ status: "Approved", customer_visible_message: "Confirmed" }).success).toBe(true);
+    expect(updateStatusSchema.safeParse({ status: "InvalidStatus" }).success).toBe(false);
   });
 });

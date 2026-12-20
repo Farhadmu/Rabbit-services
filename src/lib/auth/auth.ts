@@ -11,9 +11,18 @@ function getAllowedEmails(): string[] {
     .filter(Boolean);
 }
 
+function getAuthSecret(): string | undefined {
+  const secret = process.env.AUTH_SECRET?.trim() || process.env.NEXTAUTH_SECRET?.trim();
+  if (secret) return secret;
+  if (process.env.NODE_ENV !== "production") {
+    return "dev-only-auth-secret-not-for-production";
+  }
+  return undefined;
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
-  secret: process.env.AUTH_SECRET,
+  secret: getAuthSecret(),
   session: { strategy: "jwt", maxAge: 60 * 60 * 8 },
   pages: {
     signIn: "/admin/login",

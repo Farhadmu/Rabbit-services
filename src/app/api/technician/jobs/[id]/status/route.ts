@@ -49,7 +49,8 @@ export async function PATCH(
       );
     }
 
-    const { id } = await context.params;
+    const { id: rawId } = await context.params;
+    const id = decodeURIComponent(rawId);
     const raw = await req.json().catch(() => null);
     if (!raw || typeof raw !== "object") {
       return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
